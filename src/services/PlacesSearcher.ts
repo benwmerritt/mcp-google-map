@@ -98,6 +98,12 @@ interface AirQualityResponse {
   data?: any;
 }
 
+interface PollenResponse {
+  success: boolean;
+  error?: string;
+  data?: any;
+}
+
 interface ElevationResponse {
   success: boolean;
   error?: string;
@@ -481,6 +487,18 @@ export class PlacesSearcher {
       return {
         success: false,
         error: error instanceof Error ? error.message : "An error occurred while getting air quality",
+      };
+    }
+  }
+
+  async getPollen(latitude: number, longitude: number, days?: number): Promise<PollenResponse> {
+    try {
+      const result = await this.mapsTools.getPollen(latitude, longitude, days);
+      return { success: true, data: result };
+    } catch (error) {
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : "An error occurred while getting the pollen forecast",
       };
     }
   }

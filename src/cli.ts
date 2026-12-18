@@ -35,7 +35,7 @@ export async function startServer(port?: number, apiKey?: string, host?: string)
   }
 
   Logger.log("🚀 Starting Google Maps MCP Server...");
-  Logger.log("📍 18 tools registered (set GOOGLE_MAPS_ENABLED_TOOLS to limit)");
+  Logger.log("📍 19 tools registered (set GOOGLE_MAPS_ENABLED_TOOLS to limit)");
   Logger.log(
     "ℹ️  Reminder: enable Places API (New) in https://console.cloud.google.com before using the new Place features."
   );
@@ -94,6 +94,7 @@ export const EXEC_TOOLS = [
   "plan-route",
   "compare-places",
   "air-quality",
+  "pollen",
   "static-map",
   "batch-geocode-tool",
   "search-along-route",
@@ -201,8 +202,8 @@ export async function execTool(toolName: string, params: any, apiKey: string): P
         params.destinations,
         params.mode,
         params.departure_time,
-        params.avoid_tolls,
         params.arrival_time,
+        params.avoid_tolls,
         params.avoid_highways
       );
 
@@ -244,6 +245,10 @@ export async function execTool(toolName: string, params: any, apiKey: string): P
         params.includeHealthRecommendations,
         params.includePollutants
       );
+
+    case "pollen":
+    case "maps_pollen":
+      return searcher.getPollen(params.latitude, params.longitude, params.days);
 
     case "static-map":
     case "maps_static_map":

@@ -391,6 +391,54 @@ export class GoogleMapsTools {
     }
   }
 
+  async getPollen(latitude: number, longitude: number, days: number = 1): Promise<any> {
+    try {
+      const forecastDays = Math.min(Math.max(days, 1), 5);
+      const url =
+        `https://pollen.googleapis.com/v1/forecast:lookup?location.latitude=${latitude}` +
+        `&location.longitude=${longitude}&days=${forecastDays}&plantsDescription=false`;
+
+      const response = await fetch(url, { headers: { "X-Goog-Api-Key": this.apiKey } });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        const msg = errorData?.error?.message || `HTTP ${response.status}`;
+        throw new Error(msg);
+      }
+
+      const data = await response.json();
+      const pad = (n: number) => String(n).padStart(2, "0");
+
+      return {
+        regionCode: data.regionCode,
+        days: (data.dailyInfo || []).map((day: any) => ({
+          date: `${day.date.year}-${pad(day.date.month)}-${pad(day.date.day)}`,
+          pollenTypes: (day.pollenTypeInfo || []).map((type: any) => ({
+            code: type.code,
+            displayName: type.displayName,
+            inSeason: type.inSeason ?? false,
+            index: type.indexInfo?.value ?? null,
+            category: type.indexInfo?.category ?? null,
+            indexDescription: type.indexInfo?.indexDescription,
+            healthRecommendations: type.healthRecommendations,
+          })),
+          plants: (day.plantInfo || [])
+            .filter((plant: any) => plant.indexInfo)
+            .map((plant: any) => ({
+              code: plant.code,
+              displayName: plant.displayName,
+              inSeason: plant.inSeason ?? false,
+              index: plant.indexInfo.value,
+              category: plant.indexInfo.category,
+            })),
+        })),
+      };
+    } catch (error: any) {
+      Logger.error("Error in getPollen:", error);
+      throw new Error(error.message || `Failed to get pollen forecast for (${latitude}, ${longitude})`);
+    }
+  }
+
   async getStaticMap(params: {
     center?: string;
     zoom?: number;

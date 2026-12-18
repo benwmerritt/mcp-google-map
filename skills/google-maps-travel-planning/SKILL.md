@@ -21,7 +21,7 @@ Build a time-ordered itinerary whose geography, travel times, opening constraint
 3. Use `maps_search_places` to find candidate anchors, then group nearby anchors into one-direction daily arcs.
 4. Use `maps_search_along_route` for meals and breaks between anchors. Use `maps_place_details` for hours, ratings, and source metadata.
 5. Validate every day with `maps_plan_route` or `maps_directions`. Do not present estimated timing as validated timing.
-6. Check weather and air quality when they affect the plan. Respect regional weather limitations described in the reference.
+6. Check weather, air quality, and pollen when they affect the plan. Respect regional weather limitations described in the reference.
 7. When useful, produce a numbered static map after the stop order is final.
 8. Present a day-by-day schedule with travel time, visit duration, reservations or opening-hour caveats, and clearly marked fallbacks.
 

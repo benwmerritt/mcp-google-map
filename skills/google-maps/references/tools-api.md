@@ -301,6 +301,45 @@ Chaining: `maps_geocode` → `maps_air_quality` when the user gives an address i
 
 ---
 
+## maps_pollen
+
+Get the daily pollen forecast for a location: Universal Pollen Index (0-5) for grass, tree, and weed pollen, per-plant levels, and health recommendations.
+
+```bash
+exec maps_pollen '{"latitude": -34.9285, "longitude": 138.6007}'
+exec maps_pollen '{"latitude": 51.5074, "longitude": -0.1278, "days": 5}'
+```
+
+| Param | Type | Required | Description |
+|-------|------|----------|-------------|
+| latitude | number | yes | Latitude |
+| longitude | number | yes | Longitude |
+| days | number | no | Forecast days including today, 1-5 (default: 1) |
+
+Response:
+```json
+{
+  "regionCode": "AU",
+  "days": [
+    {
+      "date": "2026-12-09",
+      "pollenTypes": [
+        { "code": "GRASS", "displayName": "Grass", "inSeason": true, "index": 4, "category": "High", "indexDescription": "...", "healthRecommendations": ["..."] }
+      ],
+      "plants": [
+        { "code": "GRAMINALES", "displayName": "Grasses", "inSeason": true, "index": 4, "category": "High" }
+      ]
+    }
+  ]
+}
+```
+
+`plants` lists only plants with index data. Coverage is 65+ countries; elsewhere the tool returns Google's error.
+
+Chaining: `maps_geocode` → `maps_pollen` when the user gives an address instead of coordinates.
+
+---
+
 ## maps_static_map
 
 Generate a map image with markers, paths, or routes. Returns an inline PNG image.
