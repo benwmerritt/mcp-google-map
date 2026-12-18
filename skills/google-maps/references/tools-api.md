@@ -196,6 +196,7 @@ exec maps_distance_matrix '{"origins": ["Tokyo Tower"], "destinations": ["Shibuy
 | destinations | string[] | yes | List of destination addresses |
 | mode | string | no | Travel mode: driving, walking, bicycling, transit |
 | departure_time | string | no | Departure time in ISO 8601 format for traffic-aware driving estimates |
+| arrival_time | string | no | Desired arrival time in ISO 8601 format (transit only; not with departure_time) |
 | avoid_tolls | boolean | no | Avoid toll roads where reasonable. Driving only |
 | avoid_highways | boolean | no | Avoid highways where reasonable. Driving only |
 

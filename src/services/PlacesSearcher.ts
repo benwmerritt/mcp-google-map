@@ -372,6 +372,7 @@ export class PlacesSearcher {
     destinations: string[],
     mode: "driving" | "walking" | "bicycling" | "transit" = "driving",
     departure_time?: string,
+    arrival_time?: string,
     avoid_tolls?: boolean,
     avoid_highways?: boolean
   ): Promise<DistanceMatrixResponse> {
@@ -381,6 +382,7 @@ export class PlacesSearcher {
         destinations,
         mode,
         ...(departure_time ? { departureTime: new Date(departure_time) } : {}),
+        ...(arrival_time ? { arrivalTime: new Date(arrival_time) } : {}),
         ...(avoid_tolls !== undefined ? { avoidTolls: avoid_tolls } : {}),
         ...(avoid_highways !== undefined ? { avoidHighways: avoid_highways } : {}),
       });

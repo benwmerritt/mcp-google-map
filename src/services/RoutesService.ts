@@ -14,6 +14,7 @@ const TRAVEL_MODE_MAP: Record<string, string> = {
 const COMPUTE_ROUTES_FIELD_MASK = [
   "routes.distanceMeters",
   "routes.duration",
+  "routes.staticDuration",
   "routes.description",
   "routes.polyline.encodedPolyline",
   "routes.legs.distanceMeters",
@@ -131,6 +132,17 @@ function buildRouteModifiers(params: { avoidTolls?: boolean; avoidHighways?: boo
   return routeModifiers;
 }
 
+function applyTravelTime(requestBody: any, params: { departureTime?: Date; arrivalTime?: Date }, travelMode: string) {
+  if (params.arrivalTime) {
+    if (travelMode !== "TRANSIT") {
+      throw new Error('"arrival_time" is only supported with mode "transit". Use "departure_time" for other modes.');
+    }
+    requestBody.arrivalTime = params.arrivalTime.toISOString();
+  } else if (params.departureTime) {
+    requestBody.departureTime = params.departureTime.toISOString();
+  }
+}
+
 /**
  * Routes API REST client.
  *
@@ -169,6 +181,7 @@ export class RoutesService {
     summary: string;
     total_distance: { value: number; text: string };
     total_duration: { value: number; text: string };
+    duration_without_traffic?: { value: number; text: string };
     arrival_time: string;
     departure_time: string;
     optimizedIntermediateWaypointIndex?: number[];
@@ -193,11 +206,7 @@ export class RoutesService {
     }
 
     // Departure/arrival time (only set if explicitly provided — Routes API rejects past timestamps)
-    if (params.arrivalTime) {
-      requestBody.arrivalTime = params.arrivalTime.toISOString();
-    } else if (params.departureTime) {
-      requestBody.departureTime = params.departureTime.toISOString();
-    }
+    applyTravelTime(requestBody, params, travelMode);
 
     // Intermediates for multi-stop
     if (params.intermediates && params.intermediates.length > 0) {
@@ -251,6 +260,7 @@ export class RoutesService {
     const route = data.routes[0];
     const totalDistanceMeters = route.distanceMeters || 0;
     const totalDurationSeconds = parseDuration(route.duration);
+    const staticDurationSeconds = parseDuration(route.staticDuration);
 
     return {
       routes: data.routes,
@@ -263,6 +273,14 @@ export class RoutesService {
         value: totalDurationSeconds,
         text: formatDuration(totalDurationSeconds),
       },
+      ...(travelMode === "DRIVE" && route.staticDuration
+        ? {
+            duration_without_traffic: {
+              value: staticDurationSeconds,
+              text: formatDuration(staticDurationSeconds),
+            },
+          }
+        : {}),
       arrival_time: "",
       departure_time: "",
       ...(route.optimizedIntermediateWaypointIndex
@@ -280,6 +298,7 @@ export class RoutesService {
     destinations: string[];
     mode?: string;
     departureTime?: Date;
+    arrivalTime?: Date;
     avoidTolls?: boolean;
     avoidHighways?: boolean;
   }): Promise<{
@@ -307,9 +326,7 @@ export class RoutesService {
       requestBody.routeModifiers = routeModifiers;
     }
 
-    if (params.departureTime) {
-      requestBody.departureTime = params.departureTime.toISOString();
-    }
+    applyTravelTime(requestBody, params, travelMode);
 
     const response = await fetch(`${ROUTES_API_BASE}/distanceMatrix/v2:computeRouteMatrix`, {
       method: "POST",

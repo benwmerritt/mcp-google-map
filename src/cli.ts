@@ -202,6 +202,7 @@ export async function execTool(toolName: string, params: any, apiKey: string): P
         params.mode,
         params.departure_time,
         params.avoid_tolls,
+        params.arrival_time,
         params.avoid_highways
       );
 
