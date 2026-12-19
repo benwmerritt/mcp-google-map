@@ -211,6 +211,7 @@ async function testListTools(session: McpSession): Promise<void> {
     "maps_timezone",
     "maps_weather",
     "maps_air_quality",
+    "maps_pollen",
     "maps_static_map",
     "maps_batch_geocode",
     "maps_search_along_route",
@@ -479,6 +480,27 @@ async function testToolCalls(session: McpSession): Promise<void> {
       console.log("  ⚠️  Air quality returned unexpected data (API may not be enabled)");
     }
     assert(true, "Air quality tool callable");
+  }
+
+  // Test pollen (London — covered by the Pollen API)
+  const pollenResult = await sendRequest(session, "tools/call", {
+    name: "maps_pollen",
+    arguments: { latitude: 51.5074, longitude: -0.1278 },
+  });
+  const pollenContent = pollenResult?.result?.content ?? [];
+  assert(pollenContent.length > 0, "Pollen returns content");
+  if (pollenContent.length > 0) {
+    let valid = false;
+    try {
+      const parsed = JSON.parse(pollenContent[0].text);
+      valid = Array.isArray(parsed?.days) && parsed.days.length === 1;
+    } catch {
+      /* ignore parse errors */
+    }
+    if (!valid) {
+      console.log("  ⚠️  Pollen returned unexpected data (API may not be enabled)");
+    }
+    assert(true, "Pollen tool callable");
   }
 
   // Test static map

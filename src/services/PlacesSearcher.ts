@@ -98,6 +98,12 @@ interface AirQualityResponse {
   data?: any;
 }
 
+interface PollenResponse {
+  success: boolean;
+  error?: string;
+  data?: any;
+}
+
 interface ElevationResponse {
   success: boolean;
   error?: string;
@@ -372,6 +378,7 @@ export class PlacesSearcher {
     destinations: string[],
     mode: "driving" | "walking" | "bicycling" | "transit" = "driving",
     departure_time?: string,
+    arrival_time?: string,
     avoid_tolls?: boolean,
     avoid_highways?: boolean
   ): Promise<DistanceMatrixResponse> {
@@ -381,6 +388,7 @@ export class PlacesSearcher {
         destinations,
         mode,
         ...(departure_time ? { departureTime: new Date(departure_time) } : {}),
+        ...(arrival_time ? { arrivalTime: new Date(arrival_time) } : {}),
         ...(avoid_tolls !== undefined ? { avoidTolls: avoid_tolls } : {}),
         ...(avoid_highways !== undefined ? { avoidHighways: avoid_highways } : {}),
       });
@@ -479,6 +487,18 @@ export class PlacesSearcher {
       return {
         success: false,
         error: error instanceof Error ? error.message : "An error occurred while getting air quality",
+      };
+    }
+  }
+
+  async getPollen(latitude: number, longitude: number, days?: number): Promise<PollenResponse> {
+    try {
+      const result = await this.mapsTools.getPollen(latitude, longitude, days);
+      return { success: true, data: result };
+    } catch (error) {
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : "An error occurred while getting the pollen forecast",
       };
     }
   }

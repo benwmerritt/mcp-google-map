@@ -19,6 +19,12 @@ const SCHEMA = {
     .describe(
       "Departure time in ISO 8601 format (e.g. 2026-03-21T09:00:00Z). Enables traffic-aware duration estimates."
     ),
+  arrival_time: z
+    .string()
+    .optional()
+    .describe(
+      'Arrival time in ISO 8601 format. Only supported with mode "transit"; do not combine with departure_time.'
+    ),
   avoid_tolls: z
     .boolean()
     .optional()
@@ -41,6 +47,7 @@ async function ACTION(params: any): Promise<{ content: any[]; isError?: boolean 
       params.destinations,
       params.mode,
       params.departure_time,
+      params.arrival_time,
       params.avoid_tolls,
       params.avoid_highways
     );

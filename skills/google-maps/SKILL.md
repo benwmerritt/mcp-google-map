@@ -36,7 +36,7 @@ Answer real-world location questions with the package's standalone `exec` CLI. D
 | Multi-stop route without a broader itinerary | `maps_plan_route` |
 | Things along a route | `maps_search_along_route` |
 | Neighborhood facts | `maps_explore_area` plus targeted nearby searches |
-| Elevation, timezone, weather, or air quality | corresponding environment tool; geocode first when needed |
+| Elevation, timezone, weather, air quality, or pollen | corresponding environment tool; geocode first when needed |
 | Visual map | `maps_static_map` after locations or a route are known |
 
 ## Invocation

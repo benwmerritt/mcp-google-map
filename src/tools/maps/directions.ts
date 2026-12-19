@@ -13,8 +13,18 @@ const SCHEMA = {
     .enum(["driving", "walking", "bicycling", "transit"])
     .default("driving")
     .describe("Travel mode for directions"),
-  departure_time: z.string().optional().describe("Departure time (ISO string format)"),
-  arrival_time: z.string().optional().describe("Arrival time (ISO string format)"),
+  departure_time: z
+    .string()
+    .optional()
+    .describe(
+      "Departure time in ISO 8601 format. Driving durations use predicted traffic for this time (default: now)."
+    ),
+  arrival_time: z
+    .string()
+    .optional()
+    .describe(
+      'Arrival time in ISO 8601 format. Only supported with mode "transit"; do not combine with departure_time.'
+    ),
   avoid_tolls: z
     .boolean()
     .optional()

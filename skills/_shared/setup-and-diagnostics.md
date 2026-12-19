@@ -32,6 +32,7 @@ The key must belong to a Google Cloud project with billing enabled and restricti
 | Timezone | Time Zone API |
 | Weather | Weather API |
 | Air quality | Air Quality API |
+| Pollen | Pollen API |
 | Static maps | Maps Static API |
 
 ## Optional live diagnosis

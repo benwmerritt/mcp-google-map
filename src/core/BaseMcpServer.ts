@@ -9,6 +9,7 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { Logger } from "../index.js";
 import { ApiKeyManager } from "../utils/apiKeyManager.js";
+import { parseAccessKeys, requireAccessKey } from "../utils/accessKeys.js";
 import { runWithContext } from "../utils/requestContext.js";
 
 const VERSION = "0.0.1";
@@ -76,7 +77,14 @@ export class BaseMcpServer {
 
   async startHttpServer(port: number, host: string = "0.0.0.0"): Promise<void> {
     const app = express();
+    const accessKeys = parseAccessKeys(process.env.MCP_ACCESS_KEYS);
+    if (accessKeys.length > 0) {
+      app.use("/mcp", requireAccessKey(accessKeys));
+    }
     app.use(express.json());
+
+    const clientApiKey = (req: Request, sessionApiKey?: string) =>
+      accessKeys.length > 0 ? undefined : ApiKeyManager.getInstance().getApiKey(req, sessionApiKey);
 
     // Handle POST requests for client-to-server communication
     app.post("/mcp", async (req: Request, res: Response) => {
@@ -84,8 +92,7 @@ export class BaseMcpServer {
       let context: SessionContext;
 
       // Extract API key from headers if provided
-      const apiKeyManager = ApiKeyManager.getInstance();
-      const requestApiKey = apiKeyManager.getApiKey(req, sessionId ? this.sessions[sessionId]?.apiKey : undefined);
+      const requestApiKey = clientApiKey(req, sessionId ? this.sessions[sessionId]?.apiKey : undefined);
 
       Logger.log(`${this.serverName} API key received from request context`);
 
@@ -156,8 +163,7 @@ export class BaseMcpServer {
       const context = this.sessions[sessionId];
 
       // Check for updated API key in headers
-      const apiKeyManager = ApiKeyManager.getInstance();
-      const requestApiKey = apiKeyManager.getApiKey(req, context.apiKey);
+      const requestApiKey = clientApiKey(req, context.apiKey);
       if (requestApiKey) {
         context.apiKey = requestApiKey;
       }

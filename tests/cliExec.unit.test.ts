@@ -94,8 +94,8 @@ test("runExecCommand reports thrown errors on stderr", async () => {
   assert.deepEqual(JSON.parse(output.stderr), { error: "request timed out" });
 });
 
-test("exec mode exposes all 18 short tool names", () => {
-  assert.equal(EXEC_TOOLS.length, 18);
+test("exec mode exposes all 19 short tool names", () => {
+  assert.equal(EXEC_TOOLS.length, 19);
   assert.deepEqual(
     [...EXEC_TOOLS],
     [
@@ -113,6 +113,7 @@ test("exec mode exposes all 18 short tool names", () => {
       "plan-route",
       "compare-places",
       "air-quality",
+      "pollen",
       "static-map",
       "batch-geocode-tool",
       "search-along-route",

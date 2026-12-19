@@ -196,6 +196,7 @@ exec maps_distance_matrix '{"origins": ["Tokyo Tower"], "destinations": ["Shibuy
 | destinations | string[] | yes | List of destination addresses |
 | mode | string | no | Travel mode: driving, walking, bicycling, transit |
 | departure_time | string | no | Departure time in ISO 8601 format for traffic-aware driving estimates |
+| arrival_time | string | no | Desired arrival time in ISO 8601 format (transit only; not with departure_time) |
 | avoid_tolls | boolean | no | Avoid toll roads where reasonable. Driving only |
 | avoid_highways | boolean | no | Avoid highways where reasonable. Driving only |
 
@@ -297,6 +298,45 @@ Response:
 ```
 
 Chaining: `maps_geocode` → `maps_air_quality` when the user gives an address instead of coordinates.
+
+---
+
+## maps_pollen
+
+Get the daily pollen forecast for a location: Universal Pollen Index (0-5) for grass, tree, and weed pollen, per-plant levels, and health recommendations.
+
+```bash
+exec maps_pollen '{"latitude": -34.9285, "longitude": 138.6007}'
+exec maps_pollen '{"latitude": 51.5074, "longitude": -0.1278, "days": 5}'
+```
+
+| Param | Type | Required | Description |
+|-------|------|----------|-------------|
+| latitude | number | yes | Latitude |
+| longitude | number | yes | Longitude |
+| days | number | no | Forecast days including today, 1-5 (default: 1) |
+
+Response:
+```json
+{
+  "regionCode": "AU",
+  "days": [
+    {
+      "date": "2026-12-09",
+      "pollenTypes": [
+        { "code": "GRASS", "displayName": "Grass", "inSeason": true, "index": 4, "category": "High", "indexDescription": "...", "healthRecommendations": ["..."] }
+      ],
+      "plants": [
+        { "code": "GRAMINALES", "displayName": "Grasses", "inSeason": true, "index": 4, "category": "High" }
+      ]
+    }
+  ]
+}
+```
+
+`plants` lists only plants with index data. Coverage is 65+ countries; elsewhere the tool returns Google's error.
+
+Chaining: `maps_geocode` → `maps_pollen` when the user gives an address instead of coordinates.
 
 ---
 
